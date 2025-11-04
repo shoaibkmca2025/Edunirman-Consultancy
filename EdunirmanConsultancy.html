@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edunirman Consultancy - TFSE Study Centre</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide-icons"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Base font */
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth; /* Smooth scroll for anchors */
+        }
+
+        /* Custom animation for content fade-in (on page switch) */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Styling for the active nav link */
+        .nav-link.active {
+            color: #4f46e5; /* indigo-600 */
+            font-weight: 600;
+        }
+        
+        /* Page transition styles */
+        .page-content {
+            display: none; /* Hidden by default, JS will show */
+            animation: fadeIn 0.4s ease-out; /* Simpler fade on page switch */
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        /* Custom card hover effect */
+        .course-card {
+            transition: all 0.3s ease-in-out;
+        }
+        .course-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        /* New styles for scroll-triggered animations */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            will-change: opacity, transform;
+        }
+
+        .animate-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Staggered delay helpers */
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+        .delay-400 { transition-delay: 400ms; }
+
+        /* Animated Gradient for Hero */
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .hero-gradient {
+            background: linear-gradient(-45deg, #4f46e5, #3730a3, #6366f1, #312e81);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite;
+        }
+
+        /* Pulsing Button Animation */
+        @keyframes pulse-animation {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(251, 191, 36, 0);
+            }
+        }
+        .pulse-button {
+            animation: pulse-animation 2s infinite;
+        }
+
+        /* Floating Icon Animation */
+        @keyframes float-animation {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .float-icon {
+            animation: float-animation 4s ease-in-out infinite;
+        }
+
+        /* Interactive Feature Card Hover */
+        .feature-card-hover {
+            transition: all 0.3s ease-in-out;
+        }
+        .feature-card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white/95 backdrop-blur-sm shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo / Brand Name -->
+                <a href="#" class="flex items-center gap-2 nav-link" data-target="home">
+                    <svg data-lucide="graduation-cap" class="h-8 w-8 text-indigo-600"></svg>
+                    <span class="text-xl font-bold text-gray-900">Edunirman Consultancy</span>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#" class="nav-link active transition-colors duration-300" data-target="home">Home</a>
+                    <a href="#" class="nav-link transition-colors duration-300" data-target="about">About Us</a>
+                    <a href="#" class="nav-link transition-colors duration-300" data-target="courses">Teacher Training Courses</a>
+                    <a href="#" class="nav-link transition-colors duration-300" data-target="gallery">Gallery</a>
+                    <a href="#" class="nav-link transition-colors duration-300" data-target="contact">Contact</a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-700 hover:text-indigo-600 focus:outline-none">
+                        <svg data-lucide="menu" class="h-6 w-6"></svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu (Dropdown) -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white shadow-lg">
+            <a href="#" class="block px-4 py-3 text-sm nav-link active" data-target="home">Home</a>
+            <a href="#" class="block px-4 py-3 text-sm nav-link" data-target="about">About Us</a>
+            <a href="#" class="block px-4 py-3 text-sm nav-link" data-target="courses">Teacher Training Courses</a>
+            <a href="#" class="block px-4 py-3 text-sm nav-link" data-target="gallery">Gallery</a>
+            <a href="#" class="block px-4 py-3 text-sm nav-link" data-target="contact">Contact</a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <!-- Home Page -->
+        <section id="home-page" class="page-content active">
+            <!-- Hero Section -->
+            <div class="rounded-lg hero-gradient text-white p-8 md:p-16 flex flex-col md:flex-row items-center overflow-hidden">
+                <div class="md:w-3/5">
+                    <span class="animate-on-scroll is-visible inline-block bg-white text-indigo-600 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">
+                        Admissions Open
+                    </span>
+                    <h1 class="animate-on-scroll is-visible delay-100 text-4xl md:text-5xl font-extrabold mt-4 mb-4">Start Your Professional Teaching Career Today</h1>
+                    <p class="animate-on-scroll is-visible delay-200 text-lg md:text-xl text-indigo-100 mb-8">
+                        Authorized Study Centre for The Foundation School of Education, New Delhi. Offering job-oriented diplomas in NTT, PTT, and more.
+                    </p>
+                    <a href="#" class="nav-link animate-on-scroll is-visible delay-300 inline-block bg-amber-400 text-indigo-900 font-bold py-3 px-6 rounded-lg text-lg hover:bg-amber-300 transform transition-all duration-300 pulse-button" data-target="courses">
+                        Explore Our Courses
+                    </a>
+                </div>
+                <div class="md:w-2/5 mt-8 md:mt-0 flex justify-center animate-on-scroll is-visible delay-400">
+                    <!-- Placeholder for an image. Using an icon as a stand-in -->
+                    <svg data-lucide="award" class="w-48 h-48 text-amber-400 opacity-90 float-icon"></svg>
+                </div>
+            </div>
+
+            <!-- Key Features -->
+            <div class="grid md:grid-cols-3 gap-8 mt-16 text-center">
+                <div class="animate-on-scroll bg-white p-8 rounded-lg shadow-lg feature-card-hover">
+                    <svg data-lucide="book-check" class="h-12 w-12 mx-auto text-indigo-600 mb-4"></svg>
+                    <h3 class="text-xl font-bold mb-2">NCERT/NEP 2020 Syllabus</h3>
+                    <p class="text-gray-600">Our curriculum is fully compliant with NCERT guidelines and the New Education Policy 2020.</p>
+                </div>
+                <div class="animate-on-scroll delay-100 bg-white p-8 rounded-lg shadow-lg feature-card-hover">
+                    <svg data-lucide="briefcase" class="h-12 w-12 mx-auto text-indigo-600 mb-4"></svg>
+                    <h3 class="text-xl font-bold mb-2">Job Oriented Courses</h3>
+                    <p class="text-gray-600">Gain practical skills, internship experience, and interview preparation to secure your future.</p>
+                </div>
+                <div class="animate-on-scroll delay-200 bg-white p-8 rounded-lg shadow-lg feature-card-hover">
+                    <svg data-lucide="globe-2" class="h-12 w-12 mx-auto text-indigo-600 mb-4"></svg>
+                    <h3 class="text-xl font-bold mb-2">Online & Offline Modes</h3>
+                    <p class="text-gray-600">Choose the learning mode that fits your life. All diplomas are valid across India.</p>
+                </div>
+            </div>
+
+            <!-- Mini About Section -->
+            <div class="mt-24 bg-white rounded-lg shadow-xl overflow-hidden animate-on-scroll delay-300">
+                <div class="grid md:grid-cols-2">
+                    <div class="p-8 md:p-12">
+                        <span class="inline-block bg-indigo-100 text-indigo-600 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">
+                            Who We Are
+                        </span>
+                        <h2 class="text-3xl font-extrabold text-gray-900 mt-4 mb-4">Your Trusted Partner in Teacher Education</h2>
+                        <p class="text-gray-600 text-lg mb-6">
+                            We are an authorized study centre for The Foundation School of Education, New Delhi. We're dedicated to providing high-quality, job-oriented training that builds successful careers.
+                        </p>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center gap-3">
+                                <svg data-lucide="check-circle-2" class="h-6 w-6 text-green-500 flex-shrink-0"></svg>
+                                <span>Govt. of NCT of Delhi Registered</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <svg data-lucide="check-circle-2" class="h-6 w-6 text-green-500 flex-shrink-0"></svg>
+                                <span>ISO 9001:2015 Certified Quality</span>
+                            </li>
+                        </ul>
+                        <a href="#" class="nav-link inline-block bg-indigo-600 text-white font-bold py-3 px-6 rounded-lg text-lg hover:bg-indigo-700 transition-all duration-300" data-target="about">
+                            Learn More About Us
+                        </a>
+                    </div>
+                    <div class="hidden md:block bg-gray-100 p-12">
+                        <!-- Using an icon as a placeholder for an image -->
+                        <div class="flex items-center justify-center h-full">
+                            <svg data-lucide="school-2" class="w-48 h-48 text-indigo-300"></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+       <!-- About Us Page -->
+        <section id="about-page" class="page-content">
+            <h2 class="text-4xl font-extrabold text-center mb-12 animate-on-scroll">About Edunirman & TFSE</h2>
+
+            <!-- Why Choose Us -->
+            <div class="bg-white p-8 rounded-lg shadow-lg mb-12 animate-on-scroll">
+                <h3 class="text-2xl font-bold text-indigo-700 mb-6">Why Choose Us?</h3>
+                <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+                    <li class="flex items-start gap-3 animate-on-scroll delay-100">
+                        <svg data-lucide="check-circle-2" class="h-6 w-6 text-green-500 flex-shrink-0 mt-1"></svg>
+                        <span><strong>Government Registered:</strong> Authorised centre of The Foundation School of Education, registered in Govt. of NCT of Delhi (Regn. No. 683/4-741) & MSME.</span>
+                    </li>
+                    <li class="flex items-start gap-3 animate-on-scroll delay-200">
+                        <svg data-lucide="check-circle-2" class="h-6 w-6 text-green-500 flex-shrink-0 mt-1"></svg>
+                        <span><strong>ISO 9001:2015 Certified:</strong> We adhere to international standards of quality in education.</span>
+                    </li>
+                     <li class="flex items-start gap-3 animate-on-scroll delay-300">
+                        <svg data-lucide="check-circle-2" class="h-6 w-6 text-green-500 flex-shrink-0 mt-1"></svg>
+                        <span><strong>Nationally Valid Diplomas:</strong> All our diplomas are valid for private sector schools all across India.</span>
+                    </li>
+                    <li class="flex items-start gap-3 animate-on-scroll delay-400">
+                        <svg data-lucide="check-circle-2" class="h-6 w-6 text-green-500 flex-shrink-0 mt-1"></svg>
+                        <span><strong>Expert Faculty:</strong> Learn from trained and experienced professionals in the field of education.</span>
+                    </li>
+                    <li class="flex items-start gap-3 animate-on-scroll delay-100">
+                        <svg data-lucide="check-circle-2" class="h-6 w-6 text-green-500 flex-shrink-0 mt-1"></svg>
+                        <span><strong>Comprehensive Practical Training:</strong> We focus on practical file workshops, skill development internships, and personality development.</span>
+                    </li>
+                    <li class="flex items-start gap-3 animate-on-scroll delay-200">
+                        <svg data-lucide="check-circle-2" class="h-6 w-6 text-green-500 flex-shrink-0 mt-1"></svg>
+                        <span><strong>Complete Career Support:</strong> From admission to placement, we provide professional development and interview preparation.</span>
+                    </li>
+                    <li class="flex items-start gap-3 animate-on-scroll delay-300">
+                        <svg data-lucide="check-circle-2" class="h-6 w-6 text-green-500 flex-shrink-0 mt-1"></svg>
+                        <span><strong>Flexible Learning Modes:</strong> All courses are available in both secure Online & traditional Offline modes.</span>
+                    </li>
+                    <li class="flex items-start gap-3 animate-on-scroll delay-400">
+                        <svg data-lucide="check-circle-2" class="h-6 w-6 text-green-500 flex-shrink-0 mt-1"></svg>
+                        <span><strong>Bilingual Medium:</strong> Courses are offered in both English & Hindi to suit your preference.</span>
+                    </li>
+                     <li class="flex items-start gap-3 animate-on-scroll delay-100">
+                        <svg data-lucide="check-circle-2" class="h-6 w-6 text-green-500 flex-shrink-0 mt-1"></svg>
+                        <span><strong>Affordable EMI Options:</strong> We provide easy monthly installment (EMI) options for fees.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Why Hire -->
+            <div class="bg-indigo-50 p-8 rounded-lg animate-on-scroll delay-100">
+                <h3 class="text-2xl font-bold text-indigo-700 mb-6">Why Schools Should Employ ECCE/NTT Certified Teachers</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="flex items-center gap-3 p-4 bg-white rounded-md shadow-sm animate-on-scroll delay-200">
+                        <svg data-lucide="shield-check" class="h-8 w-8 text-indigo-600"></svg>
+                        <div>
+                            <h4 class="font-semibold">NEP 2020 Compliance</h4>
+                            <p class="text-sm text-gray-600">Fulfill the requirements of the New Education Policy.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-4 bg-white rounded-md shadow-sm animate-on-scroll delay-300">
+                        <svg data-lucide="brain" class="h-8 w-8 text-indigo-600"></svg>
+                        <div>
+                            <h4 class="font-semibold">Strong Educational Pedagogy</h4>
+                            <p class="text-sm text-gray-600">Understand child psychology and modern teaching methods.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-4 bg-white rounded-md shadow-sm animate-on-scroll delay-200">
+                        <svg data-lucide="heart-handshake" class="h-8 w-8 text-indigo-600"></svg>
+                        <div>
+                            <h4 class="font-semibold">Secure & Nurturing Environment</h4>
+                            <p class="text-sm text-gray-600">Create a safe and supportive classroom for young learners.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-4 bg-white rounded-md shadow-sm animate-on-scroll delay-300">
+                        <svg data-lucide="clipboard-check" class="h-8 w-8 text-indigo-600"></svg>
+                        <div>
+                            <h4 class="font-semibold">Effective Classroom Management</h4>
+                            <p class="text-sm text-gray-600">Manage classrooms efficiently for optimal learning.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Courses Overview Page -->
+        <section id="courses-page" class="page-content">
+            <h2 class="text-4xl font-extrabold text-center mb-12 animate-on-scroll">Our Professional Courses</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Course Card 1 -->
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden course-card flex flex-col justify-between animate-on-scroll">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold text-indigo-800 mb-2">Nursery Teacher Training (NTT / E.C.C.E)</h3>
+                        <p class="text-gray-600 mb-4">Diploma in Early Childhood Education. Ideal for aspiring pre-primary teachers.</p>
+                        <ul class="space-y-2 text-sm">
+                            <li class="flex items-center gap-2"><svg data-lucide="clock" class="h-4 w-4 text-indigo-500"></svg><span><strong>One/Two Year</strong> Diplomas</span></li>
+                            <li class="flex items-center gap-2"><svg data-lucide="user-check" class="h-4 w-4 text-indigo-500"></svg><span>Min. Qualification: 10th / 10+2</span></li>
+                        </ul>
+                    </div>
+                    <div class="p-6 pt-0">
+                        <a href="#" class="nav-link inline-block mt-4 bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-indigo-700 transition-all" data-target="ntt-course">Learn More</a>
+                    </div>
+                </div>
+
+                <!-- Course Card 2 -->
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden course-card flex flex-col justify-between animate-on-scroll delay-100">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold text-indigo-800 mb-2">Primary Teacher Training (PTT)</h3>
+                        <p class="text-gray-600 mb-4">Diploma in Primary Education and Techniques. Prepare to teach at the primary school level.</p>
+                        <ul class="space-y-2 text-sm">
+                            <li class="flex items-center gap-2"><svg data-lucide="clock" class="h-4 w-4 text-indigo-500"></svg><span><strong>One/Two Year</strong> Diplomas</span></li>
+                            <li class="flex items-center gap-2"><svg data-lucide="user-check" class="h-4 w-4 text-indigo-500"></svg><span>Min. Qualification: 10+2 Pass</span></li>
+                        </ul>
+                    </div>
+                    <div class="p-6 pt-0">
+                        <a href="#" class="nav-link inline-block mt-4 bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-indigo-700 transition-all" data-target="ptt-course">Learn More</a>
+                    </div>
+                </div>
+                
+                <!-- Course Card 3 -->
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden course-card flex flex-col justify-between animate-on-scroll delay-200">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold text-indigo-800 mb-2">Montessori Teacher Training (M.T.T)</h3>
+                        <p class="text-gray-600 mb-4">Diploma in Early Childhood Montessori Education. Master the renowned Montessori method.</p>
+                        <ul class="space-y-2 text-sm">
+                            <li class="flex items-center gap-2"><svg data-lucide="clock" class="h-4 w-4 text-indigo-500"></svg><span><strong>One Year</strong> Diploma</span></li>
+                            <li class="flex items-center gap-2"><svg data-lucide="user-check" class="h-4 w-4 text-indigo-500"></svg><span>Min. Qualification: 10th / 10+2</span></li>
+                        </ul>
+                    </div>
+                    <div class="p-6 pt-0">
+                         <a href="#" class="nav-link inline-block mt-4 bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-indigo-700 transition-all" data-target="mtt-course">Learn More</a>
+                    </div>
+                </div>
+
+                <!-- Course Card 4 (Span full width if needed, or just add to grid) -->
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden course-card flex flex-col justify-between md:col-span-2 lg:col-span-1 animate-on-scroll delay-300">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold text-indigo-800 mb-2">School Administration & Leadership</h3>
+                        <p class="text-gray-600 mb-4">A certificate course for those aspiring to management and leadership roles in schools.</p>
+                        <ul class="space-y-2 text-sm">
+                            <li class="flex items-center gap-2"><svg data-lucide="clock" class="h-4 w-4 text-indigo-500"></svg><span><strong>Six Months</strong> Certificate</span></li>
+                            <li class="flex items-center gap-2"><svg data-lucide="user-check" class="h-4 w-4 text-indigo-500"></svg><span>Min. Qualification: 10+2 Pass</span></li>
+                        </ul>
+                    </div>
+                    <div class="p-6 pt-0">
+                        <a href="#" class="nav-link inline-block mt-4 bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-indigo-700 transition-all" data-target="admin-course">Learn More</a>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- NTT Course Detail Page -->
+        <section id="ntt-course-page" class="page-content">
+            <a href="#" class="nav-link text-indigo-600 hover:underline mb-8 inline-block animate-on-scroll" data-target="courses">&larr; Back to All Courses</a>
+            <h2 class="text-4xl font-extrabold mb-6 animate-on-scroll delay-100">Nursery Teacher Training (NTT / E.C.C.E)</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="md:col-span-2 space-y-6 text-lg text-gray-700 animate-on-scroll delay-200">
+                    <p>The Nursery Teacher Training (NTT) or Early Childhood Care and Education (E.C.C.E) program is designed for aspiring teachers who wish to work with pre-primary children. This course equips you with the essential skills to foster a healthy, engaging, and supportive learning environment for young minds.</p>
+                    <p>You will learn about child psychology, cognitive development, and modern teaching methodologies compliant with the <strong class="font-semibold text-gray-900">New Education Policy (NEP 2020)</strong>. Our curriculum focuses on practical training, including lesson planning, classroom management, and creating teaching aids.</p>
+                    
+                    <h3 class="text-2xl font-bold text-indigo-800 pt-4">Course Modules Include</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Child Psychology & Development</li>
+                        <li>Methods & Materials for Pre-Primary Teaching</li>
+                        <li>Classroom Management & Organization</li>
+                        <li>Health, Nutrition, and Child Care</li>
+                        <li>Practical File Workshops & Internship</li>
+                        <li>Personality Development & Interview Prep</li>
+                    </ul>
+                </div>
+                <div class="md:col-span-1 animate-on-scroll delay-300">
+                    <div class="bg-white p-6 rounded-lg shadow-lg sticky top-24">
+                        <h3 class="text-xl font-bold text-indigo-800 mb-4">Key Information</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-start gap-3">
+                                <svg data-lucide="clock" class="h-5 w-5 text-indigo-500 flex-shrink-0 mt-1"></svg>
+                                <div><strong class="font-semibold">Duration:</strong><br>One Year Diploma<br>Two Year Advance Diploma</div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg data-lucide="user-check" class="h-5 w-5 text-indigo-500 flex-shrink-0 mt-1"></svg>
+                                <div><strong class="font-semibold">Qualification:</strong><br>10th or 10+2 Pass</div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg data-lucide="globe" class="h-5 w-5 text-indigo-500 flex-shrink-0 mt-1"></svg>
+                                <div><strong class="font-semibold">Mode:</strong><br>Online & Offline</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PTT Course Detail Page -->
+        <section id="ptt-course-page" class="page-content">
+            <a href="#" class="nav-link text-indigo-600 hover:underline mb-8 inline-block animate-on-scroll" data-target="courses">&larr; Back to All Courses</a>
+            <h2 class="text-4xl font-extrabold mb-6 animate-on-scroll delay-100">Primary Teacher Training (PTT)</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="md:col-span-2 space-y-6 text-lg text-gray-700 animate-on-scroll delay-200">
+                    <p>The Primary Teacher Training (PTT) program prepares you to teach children at the primary school level (typically Classes 1 to 5). This course provides a deeper understanding of subject-specific pedagogy, educational technology, and techniques for managing a primary classroom.</p>
+                    <p>Our syllabus, aligned with <strong class="font-semibold text-gray-900">NCERT guidelines</strong>, focuses on developing confident and competent teachers who can handle diverse learning needs. The program includes practical workshops and internship opportunities to give you real-world classroom experience.</p>
+                    
+                    <h3 class="text-2xl font-bold text-indigo-800 pt-4">Course Modules Include</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Educational Psychology & Pedagogy</li>
+                        <li>Teaching of English, Hindi, Maths & EVS</li>
+                        <li>School Organization & Management</li>
+                        <li>Using Educational Technology (Computers)</li>
+                        <li>Practical File Workshops & Internship</li>
+                        <li>Professional Development</li>
+                    </ul>
+                </div>
+                <div class="md:col-span-1 animate-on-scroll delay-300">
+                    <div class="bg-white p-6 rounded-lg shadow-lg sticky top-24">
+                        <h3 class="text-xl font-bold text-indigo-800 mb-4">Key Information</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-start gap-3">
+                                <svg data-lucide="clock" class="h-5 w-5 text-indigo-500 flex-shrink-0 mt-1"></svg>
+                                <div><strong class="font-semibold">Duration:</strong><br>One Year Diploma<br>Two Year Advance Diploma</div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg data-lucide="user-check" class="h-5 w-5 text-indigo-500 flex-shrink-0 mt-1"></svg>
+                                <div><strong class="font-semibold">Qualification:</strong><br>10+2 Pass</div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg data-lucide="globe" class="h-5 w-5 text-indigo-500 flex-shrink-0 mt-1"></svg>
+                                <div><strong class="font-semibold">Mode:</strong><br>Online & Offline</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- M.T.T Course Detail Page -->
+        <section id="mtt-course-page" class="page-content">
+            <a href="#" class="nav-link text-indigo-600 hover:underline mb-8 inline-block animate-on-scroll" data-target="courses">&larr; Back to All Courses</a>
+            <h2 class="text-4xl font-extrabold mb-6 animate-on-scroll delay-100">Montessori Teacher Training (M.T.T)</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="md:col-span-2 space-y-6 text-lg text-gray-700 animate-on-scroll delay-200">
+                    <p>The Montessori Teacher Training (M.T.T) diploma is a specialized program focused on the educational philosophy of Dr. Maria Montessori. This child-centric approach emphasizes self-directed learning, hands-on exploration, and collaborative play.</p>
+                    <p>You will be trained to use specific Montessori materials and create a "prepared environment" that encourages a child's natural curiosity and development. This course is ideal for those passionate about alternative and holistic education methods for early childhood.</p>
+                    
+                    <h3 class="text-2xl font-bold text-indigo-800 pt-4">Course Modules Include</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Principles & Philosophy of Montessori Education</li>
+                        <li>Exercises of Practical Life (EPL)</li>
+                        <li>Sensorial Education</li>
+                        <li>Language, Mathematics, and Cultural Subjects</li>
+                        <li>Creating & Managing a Montessori Classroom</li>
+                        <li>Practical Workshops with Montessori Apparatus</li>
+                    </ul>
+                </div>
+                <div class="md:col-span-1 animate-on-scroll delay-300">
+                    <div class="bg-white p-6 rounded-lg shadow-lg sticky top-24">
+                        <h3 class="text-xl font-bold text-indigo-800 mb-4">Key Information</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-start gap-3">
+                                <svg data-lucide="clock" class="h-5 w-5 text-indigo-500 flex-shrink-0 mt-1"></svg>
+                                <div><strong class="font-semibold">Duration:</strong><br>One Year Diploma</div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg data-lucide="user-check" class="h-5 w-5 text-indigo-500 flex-shrink-0 mt-1"></svg>
+                                <div><strong class="font-semibold">Qualification:</strong><br>10th or 10+2 Pass</div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg data-lucide="globe" class="h-5 w-5 text-indigo-500 flex-shrink-0 mt-1"></svg>
+                                <div><strong class="font-semibold">Mode:</strong><br>Online & Offline</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Course Detail Page -->
+        <section id="admin-course-page" class="page-content">
+            <a href="#" class="nav-link text-indigo-600 hover:underline mb-8 inline-block animate-on-scroll" data-target="courses">&larr; Back to All Courses</a>
+            <h2 class="text-4xl font-extrabold mb-6 animate-on-scroll delay-100">School Administration & Leadership</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="md:col-span-2 space-y-6 text-lg text-gray-700 animate-on-scroll delay-200">
+                    <p>This six-month certificate course is designed for experienced teachers, coordinators, and aspiring educators who wish to move into management and leadership positions within a school (for private sector schools only).</p>
+                    <p>The program covers the essential aspects of running a school, from administrative duties and financial management to academic planning and staff leadership. It provides the skills needed to become an effective principal, vice-principal, or administrative head.</p>
+                    
+                    <h3 class="text-2xl font-bold text-indigo-800 pt-4">Course Modules Include</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li>Principles of School Management</li>
+                        <li>Educational Leadership & Supervision</li>
+                        <li>Academic Planning & Curriculum Development</li>
+                        <li>School Finance & Budgeting</li>
+                        <li>Human Resource Management in Schools</li>
+                        <li>Legal & Ethical Issues in Education</li>
+                    </ul>
+                </div>
+                <div class="md:col-span-1 animate-on-scroll delay-300">
+                    <div class="bg-white p-6 rounded-lg shadow-lg sticky top-24">
+                        <h3 class="text-xl font-bold text-indigo-800 mb-4">Key Information</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-start gap-3">
+                                <svg data-lucide="clock" class="h-5 w-5 text-indigo-500 flex-shrink-0 mt-1"></svg>
+                                <div><strong class="font-semibold">Duration:</strong><br>Six Months Certificate Course</div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg data-lucide="user-check" class="h-5 w-5 text-indigo-500 flex-shrink-0 mt-1"></svg>
+                                <div><strong class="font-semibold">Qualification:</strong><br>10+2 Pass (Experience preferred)</div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <svg data-lucide="globe" class="h-5 w-5 text-indigo-500 flex-shrink-0 mt-1"></svg>
+                                <div><strong class="font-semibold">Mode:</strong><br>Online & Offline</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gallery Page -->
+        <section id="gallery-page" class="page-content">
+            <h2 class="text-4xl font-extrabold text-center mb-12 animate-on-scroll">Gallery & Media</h2>
+            <p class="text-center text-lg text-gray-600 mb-8 animate-on-scroll delay-100">View our promotional materials, flyers, and banners. Admissions are open!</p>
+            <!-- Gallery grid using your uploaded JPG files -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <!-- Spanning 2 cols for the banner -->
+                <img src="TFSE Banner.jpg" alt="TFSE Study Centre Banner" class="rounded-lg shadow-md aspect-video object-cover w-full h-full md:col-span-2 animate-on-scroll delay-200 transition-transform duration-300 hover:scale-105">
+                
+                <img src="TFSE study centre flyer.jpg" alt="NTT, PTT, and M.T.T. flyer" class="rounded-lg shadow-md aspect-[4/5] object-cover w-full h-full animate-on-scroll delay-300 transition-transform duration-300 hover:scale-105">
+
+                <img src="TFSE's social media flyer2.jpg" alt="TFSE Courses Flyer" class="rounded-lg shadow-md aspect-[4/5] object-cover w-full h-full animate-on-scroll delay-400 transition-transform duration-300 hover:scale-105">
+            </div>
+        </section>
+
+        <!-- Contact Page -->
+        <section id="contact-page" class="page-content">
+            <h2 class="text-4xl font-extrabold text-center mb-12 animate-on-scroll">Get in Touch</h2>
+            <div class="grid md:grid-cols-2 gap-12 bg-white p-8 rounded-lg shadow-lg overflow-hidden">
+                <!-- Contact Info & Map -->
+                <div class="animate-on-scroll">
+                    <h3 class="text-2xl font-bold text-indigo-700 mb-6">Contact Details</h3>
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <svg data-lucide="map-pin" class="h-10 w-10 text-indigo-600 flex-shrink-0"></svg>
+                            <div>
+                                <h4 class="font-semibold text-lg">Study Centre Address</h4>
+                                <p class="text-gray-600">Gulab Park, Old Agra Road,<br>Behind Bharat Milk Centre, Old Eminent English School,<br>Malegaon, Nashik-423203</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <svg data-lucide="phone-call" class="h-8 w-8 text-indigo-600 flex-shrink-0"></svg>
+                            <div>
+                                <h4 class="font-semibold text-lg">Call for Admission</h4>
+                                <p class="text-gray-600 text-lg font-medium">9260000151</p>
+                                <p class="text-gray-600 text-lg font-medium">8237031324</p>
+                            </div>
+                        </div>
+                         <div class="flex items-start gap-4">
+                            <svg data-lucide="globe" class="h-8 w-8 text-indigo-600 flex-shrink-0"></svg>
+                            <div>
+                                <h4 class="font-semibold text-lg">Main Website</h4>
+                                <a href="http://www.foundationntt.in" target="_blank" class="text-indigo-600 hover:underline">www.foundationntt.in</a>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Map Placeholder -->
+                    <div class="mt-8 rounded-lg overflow-hidden bg-gray-200 h-64 flex items-center justify-center text-gray-500">
+                        [Google Map Placeholder]
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="animate-on-scroll delay-100">
+                    <h3 class="text-2xl font-bold text-indigo-700 mb-6">Send us a Message</h3>
+                    <form action="#" method="POST" class="space-y-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                            <input type="text" id="name" name="name" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="Your Name">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                            <input type="email" id="email" name="email" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="you@example.com">
+                        </div>
+                        <div>
+                            <label for="message" class="block text-sm font-medium text-gray-700">Message</label>
+                            <textarea id="message" name="message" rows="5" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" placeholder="Your inquiry..."></textarea>
+                        </div>
+                        <div>
+                            <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3 px-6 rounded-lg text-lg hover:bg-indigo-700 transition-all duration-300">
+                                Send Message
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 mt-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div>
+                    <h4 class="font-bold text-lg text-white mb-3">Edunirman Consultancy</h4>
+                    <p class="text-sm">Authorised Study Centre of<br>The Foundation School of Education, New Delhi.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg text-white mb-3">Contact Us</h4>
+                    <p class="text-sm"><strong>Phone:</strong> 9260000151 / 8237031324</p>
+                    <p class="text-sm"><strong>Address:</strong> Gulab Park, Old Agra Road, Malegaon, Nashik-423203</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg text-white mb-3">Quick Links</h4>
+                    <ul class="text-sm space-y-1">
+                        <li><a href="#" class="nav-link hover:text-white" data-target="courses">Our Courses</a></li>
+                        <li><a href="#" class="nav-link hover:text-white" data-target="about">About Us</a></li>
+                        <li><a href="http://www.foundationntt.in" target="_blank" class="hover:text-white">TFSE Main Website</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center text-sm">
+                <p>&copy; <span id="current-year"></span> Edunirman Consultancy. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- JavaScript for Page Navigation and Icons -->
+    <script>
+        // Wait for the window to fully load, ensuring all scripts (like lucide.js) are available
+        window.onload = () => {
+            // Initialize Lucide Icons
+            try {
+                if (lucide) {
+                    lucide.createIcons();
+                } else {
+                    console.error('Lucide icons script not loaded.');
+                }
+            } catch (e) {
+                console.error('Error initializing Lucide icons:', e);
+            }
+
+            // Set current year in footer
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pages = document.querySelectorAll('.page-content');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            // --- Intersection Observer Setup for Scroll Animations ---
+            let observer;
+            const animatedElements = document.querySelectorAll('.animate-on-scroll');
+
+            const observerOptions = {
+                root: null, // relative to viewport
+                rootMargin: '0px',
+                threshold: 0.1 // 10% of item visible
+            };
+
+            function observerCallback(entries, obs) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        obs.unobserve(entry.target); // Animate only once
+                    }
+                });
+            }
+            
+            observer = new IntersectionObserver(observerCallback, observerOptions);
+            animatedElements.forEach(el => observer.observe(el));
+
+
+            // --- Page Navigation Logic ---
+            function showPage(targetId) {
+                // 1. Hide all pages
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                });
+
+                // 2. Show the target page
+                const targetPage = document.getElementById(targetId + '-page');
+                if (targetPage) {
+                    // Reset animations on new page
+                    const elementsToAnimate = targetPage.querySelectorAll('.animate-on-scroll');
+                    elementsToAnimate.forEach(el => {
+                        el.classList.remove('is-visible');
+                        observer.observe(el); // Re-observe element
+                    });
+                    
+                    targetPage.classList.add('active');
+                }
+                
+                // 3. Determine the "main" section for nav highlighting
+                let mainSectionTarget = targetId;
+                const courseDetailPages = ['ntt-course', 'ptt-course', 'mtt-course', 'admin-course'];
+                if (courseDetailPages.includes(targetId)) {
+                    mainSectionTarget = 'courses';
+                }
+
+                // 4. Update *all* nav links (header, mobile menu, footer)
+                navLinks.forEach(link => {
+                    if (link.dataset.target === mainSectionTarget) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+                
+                // 5. Scroll to top on page change
+                window.scrollTo(0, 0);
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = e.currentTarget.dataset.target;
+                    // Check if the link is an external link
+                    if (!targetId) {
+                        // If no data-target, let the link behave normally (e.g., footer external link)
+                        return;
+                    }
+                    showPage(targetId);
+                    
+                    // Close mobile menu on navigation
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // --- Mobile Menu Toggle ---
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        };
+    </script>
+
+</body>
+</html>
+
+
+
+
+
+
